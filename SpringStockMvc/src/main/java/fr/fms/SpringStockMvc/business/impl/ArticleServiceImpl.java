@@ -1,0 +1,45 @@
+package fr.fms.SpringStockMvc.business.impl;
+
+import fr.fms.SpringStockMvc.business.ArticleService;
+import fr.fms.SpringStockMvc.entities.Article;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import fr.fms.SpringStockMvc.dao.ArticleRepository;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class ArticleServiceImpl implements ArticleService {
+
+    private final ArticleRepository articleRepository;
+
+    public ArticleServiceImpl(ArticleRepository articleRepository) {
+        this.articleRepository = articleRepository;
+    }
+
+    public List<Article> getAllArticles() {
+        return articleRepository.findAll();
+    }
+
+    public Page<Article> getArticlesByPage(int page, int size) {
+        return articleRepository.findAll(PageRequest.of(page, size, Sort.by("id")));
+    }
+
+    public Page<Article> searchArticles(String keyword, int page, int size) {
+        return articleRepository.findByNameContains(keyword, PageRequest.of(page, size));
+    }
+
+    public void deleteArticle(Long id) {
+        articleRepository.deleteById(id);
+    }
+
+    public void saveArticle(Article article) {
+        articleRepository.save(article);
+    }
+
+
+}
